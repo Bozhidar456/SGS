@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shrek Game Studio</title>
+    <style>
+        /* Основен стил според твоя дизайн */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #1c27c6; /* Твоето ярко синьо */
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .container { width: 100%; max-width: 600px; }
+
+        h1 { font-size: 2.5rem; margin-bottom: 40px; font-weight: bold; }
+        h2 { font-size: 1.5rem; margin-bottom: 15px; text-align: left; text-transform: lowercase; }
+
+        /* Бутонът за проекта */
+        .project-btn {
+            display: block;
+            border: 6px solid #000;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 50px;
+            transition: 0.2s;
+            background: transparent;
+        }
+        .project-btn:hover { background: rgba(0,0,0,0.1); }
+
+        /* Полетата за идеи */
+        .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; }
+        
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            font-size: 1rem;
+            border-radius: 5px;
+        }
+        
+        textarea { height: 80px; resize: none; }
+
+        .send-btn {
+            background-color: #000;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .send-btn:hover { background-color: #333; }
+
+        /* Списък с изпратените идеи */
+        #ideas-list { text-align: left; margin-top: 20px; }
+        
+        .idea-card {
+            background: white;
+            color: #000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 8px solid #000;
+        }
+        .idea-card strong { color: #1c27c6; display: block; }
+
+        /* Мобилна адаптация */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .project-btn { font-size: 1.1rem; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Shrek Game Studio</h1>
+
+        <section>
+            <h2>проекти</h2>
+            <a href="https://bozhidar456.github.io/Shrek-site/" target="_blank" class="project-btn">
+                СВЕТЪТ НА ШРЕК
+            </a>
+        </section>
+
+        <section>
+            <h2>споделете идеята си</h2>
+            <div class="form-group">
+                <input type="text" id="userName" placeholder="Твоето име" required>
+                <textarea id="userIdea" placeholder="Напиши идеята си тук..." required></textarea>
+                <button class="send-btn" onclick="publishIdea()">Публикувай в сайта</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>всички идеи</h2>
+            <div id="ideas-list">
+                </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Твоите данни от скрийншота
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOTI5BuKZIf1leEJt1lvFetvhzDaQXXXA",
+            authDomain: "shrek-game-bf02f.firebaseapp.com",
+            projectId: "shrek-game-bf02f",
+            storageBucket: "shrek-game-bf02f.firebasestorage.app",
+            messagingSenderId: "385754751911",
+            appId: "1:385754751911:web:951a4a129521958c15cc82"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const ideasCol = collection(db, "user_ideas");
+
+        // Функция за изпращане
+        window.publishIdea = async function() {
+            const name = document.getElementById('userName').value;
+            const idea = document.getElementById('userIdea').value;
+
+            if (name && idea) {
+                await addDoc(ideasCol, {
+                    name: name,
+                    text: idea,
+                    createdAt: new Date()
+                });
+                document.getElementById('userName').value = "";
+                document.getElementById('userIdea').value = "";
+            } else {
+                alert("Моля, попълни и двете полета!");
+            }
+        };
+
+        // Функция за показване в реално време
+        const q = query(ideasCol, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            const list = document.getElementById('ideas-list');
+            list.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const card = document.createElement('div');
+                card.className = 'idea-card';
+                card.innerHTML = `<strong>${data.name}</strong><span>${data.text}</span>`;
+                list.appendChild(card);
+            });
+        });
+    </script>
+
+</body>
+</html>
